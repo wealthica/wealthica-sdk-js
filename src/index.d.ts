@@ -28,7 +28,7 @@ interface APIInterface {
 
 interface ProvidersInterface {
   constructor(api: APIInterface)
-  getList(): Promise<Provider[]>
+  getList(options?: ProvidersOptions): Promise<Provider[]>
   getOne(id: string): Promise<Provider>
 }
 
@@ -151,33 +151,58 @@ type Part = {
   direction: string;
   ticker: string;
   provider_ticker: string;
-  amount: string;
+  amount: number;
   asset_is_verified?: boolean | null;
   fiat_asset_is_verified?: boolean | null;
   other_parties: any[];
 }
 
-type Fee = {
-  type?: string | null;
-  ticker: string;
-  provider_ticker: string;
-  amount: string;
-  asset_is_verified?: boolean | null;
-  fiat_asset_is_verified?: boolean | null;
-  resource_type: string;
-}
-
 type Transactions = {
+  _id: string;
   id: string;
-  status?: string | null;
-  transaction_type: string;
-  parts: Part[];
-  fees: Fee[];
-  misc: any[];
-  fiat_calculated_at: number;
-  initiated_at: number;
-  confirmed_at: number;
-  resource_type: string;
+  user: string;
+  institution?: string;
+  investment?: string;
+  asset?: string;
+  type: string;
+  origin_type: string;
+  origin_id?: string;
+  date: string;
+  processing_date?: string;
+  settlement_date?: string;
+  timestamp?: string;
+  description: string;
+  note?: string;
+  category?: string;
+  origin_category?: string;
+  /** In the account's currency */
+  currency_amount?: number | null;
+  amounts?: Array<{ currency: string; amount: number }>;
+  /** Only returned by getOne() */
+  currency?: string;
+  /** In the user's preferred currency, only returned by getOne() */
+  amount?: number | null;
+  fee?: number | null;
+  quantity?: number | null;
+  symbol?: string | null;
+  security?: {
+    _id: string;
+    name: string;
+    symbol?: string;
+    type: string;
+    currency: string;
+  };
+  other_parties?: string[];
+  user_created?: boolean;
+  new?: boolean;
+  deleted?: boolean;
+  missing?: boolean;
+  incomplete?: string[];
+  history?: Array<{ date: string; paths: string[]; values?: any }>;
+  /** Only filled for some crypto transactions */
+  parts?: Part[];
+  /** Only set for some crypto transactions */
+  misc?: any;
 }
 
 type HistoryListOptions = {
@@ -193,52 +218,96 @@ type BalanceHistory = {
   investment: string;
 }
 
+type ProvidersOptions = {
+  /** false leaves out unpublished providers, true returns only those */
+  unpublished?: boolean;
+}
+
 type Provider = {
-  name: string;
-  display_name: string;
-  logo: string;
-  auth_type: string;
-  available_scopes: any[];
-  available_currencies?: any;
-  resource_type: string;
-  status?: any;
-  is_beta: boolean;
-  connect_notice: string;
-  credentials: string[];
-}
-
-type InstitutionProvider = {
-  name: string;
-  display_name: string;
-  logo: string;
+  /** Unique ID, e.g. questrade */
   type: string;
-  scopes: any[];
-  resource_type: string;
+  /** Missing on a few unpublished providers */
+  name?: string;
+  url?: string;
+  categories?: string[];
+  /** Fields the user fills in to connect: username and password when not set */
+  credentials?: string[];
+  oauth?: boolean;
+  scopes?: string[];
+  client_id?: string;
+  authorize_url?: string;
+  features?: {
+    accounts?: number;
+    positions?: number;
+    transactions?: number;
+    documents?: number;
+    nfts?: number;
+  };
+  instructions?: { en?: string; fr?: string; pt?: string };
+  note?: string;
+  logo_svg?: string;
+  beta?: boolean;
+  unpublished?: boolean;
+  outage: boolean;
+  outage_incident_link?: string;
 }
 
-type Balance = {
-  ticker: string;
-  provider_ticker: string;
-  name: string;
-  asset_is_verified?: any;
-  asset_type: string;
-  amount: string;
-  decimals: number;
-  fiat_asset_is_verified?: any;
-  logo: string;
-  updated_at: number;
-  misc?: any;
-  resource_type: string;
+type Investment = {
+  _id: string;
+  id: string;
+  account_number?: string;
+  name?: string;
+  type: string;
+  currency: string;
+  /** In the account's currency */
+  currency_value: number;
+  /** In the user's preferred currency */
+  value: number;
+  /** In the account's currency, null for some crypto wallets */
+  cash: number | null;
+  interest_rate?: number;
+  category: string;
+  owner_type?: string;
+  registered: boolean;
+  banking: boolean;
+  groups: string[];
+  ignored: boolean;
+  inactive: boolean;
 }
 
 type Institution = {
+  _id: string;
   id: string;
-  provider: InstitutionProvider;
-  balances: Balance[];
-  blockchain?: any;
-  created_at: number;
-  updated_at: number;
-  resource_type: string;
+  user: string;
+  /** The provider's type, e.g. questrade */
+  type: string;
+  name?: string;
+  manual: boolean;
+  logo?: string;
+  investments: Investment[];
+  /** In the user's preferred currency */
+  value: number;
+  authorized?: boolean;
+  sync_status: string;
+  sync_status_details?: {
+    investments: string;
+    positions: string;
+    transactions: string;
+    documents: string;
+    date?: string;
+  };
+  sync_error?: {
+    name: string;
+    message: string;
+    options?: string[];
+  };
+  sync_date?: string;
+  sync_request_date?: string;
+  retry_count?: number;
+  retry_date?: string;
+  webhook_uri?: string | null;
+  creation_date: string;
+  deleted?: boolean;
 }
 
 type Position = {

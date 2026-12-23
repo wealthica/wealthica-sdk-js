@@ -2,6 +2,12 @@
 
 All notable changes to the Wealthica Connect SDK across versions will be documented in this file.
 
+## [Unreleased]
+- TypeScript: `Provider`, `Institution` and `Transactions` now declare the fields the API returns. No runtime change
+- TypeScript: `providers.getList()` accepts the `unpublished` filter, for example `getList({ unpublished: false })` to leave out unpublished providers. It already worked at runtime
+- TypeScript: fields the API doesn't return are removed, for example a provider's `display_name` and `auth_type`, an institution's `provider` and `balances`, or a transaction's `transaction_type` and `fees`. Code that reads them no longer compiles; their value was always `undefined`
+- TypeScript: fields that can be missing or `null` are typed that way, and the `amount` of a transaction's `parts` is a number
+
 ## [0.0.22] - 2026-10-01
 - Security: bundled axios 1.14.0 -> 1.20.0 (fixes SSRF via `no_proxy`, header-injection and proxy-cleartext advisories). Node build: HTTPS requests through an env-configured HTTP proxy now use CONNECT tunnelling (axios >= 1.16.1)
 - Build toolchain upgraded within current majors; `copy-webpack-plugin` 12 -> 14, `terser-webpack-plugin` pinned as an explicit devDependency with `ecma: 2015` so the minified bundle keeps its ES level
