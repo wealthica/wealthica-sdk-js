@@ -222,11 +222,11 @@ type BalanceHistory = {
   investment?: string;
   asset?: string;
   liability?: string;
-  /** In the currency of the account, asset or liability */
-  currency_value: number;
-  /** In CAD */
-  value: number;
-  book_value?: number;
+  /** In the currency of the account, asset or liability, null before the first transaction of an asset or liability */
+  currency_value: number | null;
+  /** In CAD, null in the same cases */
+  value: number | null;
+  book_value?: number | null;
 }
 
 type ProvidersOptions = {
