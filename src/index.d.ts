@@ -213,9 +213,20 @@ type HistoryListOptions = {
 }
 
 type BalanceHistory = {
-  id: string;
-  date: number;
-  investment: string;
+  _id: string;
+  user: string;
+  date: string;
+  /** Missing on asset and liability entries */
+  institution?: string;
+  /** Missing on asset and liability entries */
+  investment?: string;
+  asset?: string;
+  liability?: string;
+  /** In the currency of the account, asset or liability */
+  currency_value: number;
+  /** In CAD */
+  value: number;
+  book_value?: number;
 }
 
 type ProvidersOptions = {
