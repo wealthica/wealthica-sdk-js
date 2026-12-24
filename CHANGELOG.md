@@ -2,6 +2,15 @@
 
 All notable changes to the Wealthica Connect SDK across versions will be documented in this file.
 
+## [0.1.0]
+- **Breaking for TypeScript:** `Provider`, `Institution`, `Transactions` and `BalanceHistory` now declare the fields the API returns. The types change nothing at runtime, but code that uses the old ones may stop compiling:
+  - Fields the API doesn't return are removed, for example a provider's `display_name` and `auth_type`, an institution's `provider` and `balances`, a transaction's `transaction_type` and `fees`, or a history entry's `id` (use `_id`). Their value was always `undefined`
+  - The `amount` of a transaction's `parts` is a number, and the `date` of a history entry is a string
+  - Fields that can be missing are optional, for example a provider's `name` or a history entry's `investment`. Fields that can be `null` are typed that way, for example a transaction's `fee` or a history entry's `value`. Strict code has to check both first
+  - Fields that are always returned are required, for example a provider's `type` and `outage`. Typed mocks of these responses need them
+- TypeScript: `providers.getList()` accepts the `unpublished` filter, for example `getList({ unpublished: false })` to leave out unpublished providers. It already worked at runtime
+- Security: bundled follow-redirects 1.16.0 -> 1.16.1 (Node build) and pbkdf2 3.1.6 -> 3.1.7 (browser builds)
+
 ## [0.0.22] - 2026-10-01
 - Security: bundled axios 1.14.0 -> 1.20.0 (fixes SSRF via `no_proxy`, header-injection and proxy-cleartext advisories). Node build: HTTPS requests through an env-configured HTTP proxy now use CONNECT tunnelling (axios >= 1.16.1)
 - Build toolchain upgraded within current majors; `copy-webpack-plugin` 12 -> 14, `terser-webpack-plugin` pinned as an explicit devDependency with `ecma: 2015` so the minified bundle keeps its ES level
